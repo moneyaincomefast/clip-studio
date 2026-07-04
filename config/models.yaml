@@ -1,0 +1,62 @@
+# AI model registry — every model is free, open-source, and non-gated.
+# Swap any model by editing this file; each entry maps to an adapter in
+# backend/app/pipeline/. Re-run ./setup.sh after changes to fetch new weights.
+
+llm:
+  provider: ollama
+  model: qwen3:8b
+  temperature: 0.4
+  # Structured-output analysis calls use JSON mode; see pipeline/analyze.
+
+transcriber:
+  provider: mlx-whisper
+  model: mlx-community/whisper-large-v3-turbo
+  # Alternative (slower, higher accuracy): mlx-community/whisper-large-v3-mlx
+
+vad:
+  provider: silero
+  model_file: silero_vad.onnx
+
+diarizer:
+  provider: campplus            # 3D-Speaker CAM++ embeddings + clustering (non-gated)
+  model: iic/speech_campplus_sv_en_voxceleb_16k
+
+face_tracker:
+  provider: mediapipe
+
+translator:
+  provider: nllb
+  model: facebook/nllb-200-distilled-600M
+
+tts:
+  provider: piper
+  voice: en_US-lessac-medium
+
+# Downloaded by `python -m app.cli.download_models` into $DATA_DIR/models.
+# kind: hf_snapshot → huggingface_hub snapshot; url → direct file download.
+# phase: models are fetched lazily as their pipeline phase lands; `core` is
+# fetched during setup.
+downloads:
+  - name: whisper-large-v3-turbo
+    kind: hf_snapshot
+    repo: mlx-community/whisper-large-v3-turbo
+    phase: core
+  - name: silero-vad
+    kind: url
+    url: https://github.com/snakers4/silero-vad/raw/master/src/silero_vad/data/silero_vad.onnx
+    filename: silero_vad.onnx
+    phase: core
+  - name: blazeface-detector
+    kind: url
+    url: https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite
+    filename: blaze_face_short_range.tflite
+    phase: core
+  - name: rnnoise-voice
+    kind: url
+    url: https://raw.githubusercontent.com/GregorR/rnnoise-models/master/beguiling-drafter-2018-08-30/bd.rnnn
+    filename: rnnoise-bd.rnnn
+    phase: core
+  - name: nllb-200-distilled-600M
+    kind: hf_snapshot
+    repo: facebook/nllb-200-distilled-600M
+    phase: translate

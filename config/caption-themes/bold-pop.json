@@ -1,0 +1,15 @@
+{
+  "name": "bold-pop",
+  "font": "Arial Black",
+  "font_size": 96,
+  "text_color": "#FFFFFF",
+  "highlight_color": "#FFD400",
+  "outline_color": "#000000",
+  "outline_width": 5,
+  "shadow": 1,
+  "uppercase": true,
+  "max_words_per_line": 3,
+  "pop_scale": 116,
+  "vertical_position": 0.72,
+  "speaker_labels": false
+}

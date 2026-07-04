@@ -1,0 +1,15 @@
+{
+  "name": "clean-sub",
+  "font": "Helvetica",
+  "font_size": 68,
+  "text_color": "#FFFFFF",
+  "highlight_color": "#4DE1FF",
+  "outline_color": "#101010",
+  "outline_width": 3,
+  "shadow": 0,
+  "uppercase": false,
+  "max_words_per_line": 5,
+  "pop_scale": 104,
+  "vertical_position": 0.8,
+  "speaker_labels": true
+}

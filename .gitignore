@@ -1,0 +1,25 @@
+# Environment / secrets
+.env
+
+# Local data: media, model weights, work artifacts, logs, pids
+data/
+
+# Self-contained binaries downloaded by setup.sh
+bin/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node
+node_modules/
+frontend/dist/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

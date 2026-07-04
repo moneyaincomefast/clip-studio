@@ -1,0 +1,256 @@
+<title>Clip Studio — Audit &amp; Gap Analysis</title>
+<style>
+  :root {
+    --paper: #fbfaf7;
+    --ink: #22232a;
+    --ink-soft: #5c5e6b;
+    --line: #e3e1d9;
+    --card: #f3f1ea;
+    --accent: #0e6e66;
+    --accent-soft: #e3efed;
+    --warn: #9a6b15;
+    --warn-soft: #f5ecd9;
+    --miss: #a13a32;
+    --miss-soft: #f6e5e2;
+    --good: #2c6b35;
+    --good-soft: #e4efe2;
+    --mono: "SF Mono", ui-monospace, Menlo, monospace;
+    --display: "Avenir Next", Seravek, "Segoe UI", system-ui, sans-serif;
+    --body: Charter, Georgia, serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #17181c;
+      --ink: #e8e6df;
+      --ink-soft: #9d9fa8;
+      --line: #2e3037;
+      --card: #1f2126;
+      --accent: #4fb3a9;
+      --accent-soft: #12312e;
+      --warn: #d9a94e;
+      --warn-soft: #33290f;
+      --miss: #d97b6f;
+      --miss-soft: #38201c;
+      --good: #83b98a;
+      --good-soft: #1e2f1f;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #17181c; --ink: #e8e6df; --ink-soft: #9d9fa8; --line: #2e3037;
+    --card: #1f2126; --accent: #4fb3a9; --accent-soft: #12312e;
+    --warn: #d9a94e; --warn-soft: #33290f; --miss: #d97b6f; --miss-soft: #38201c;
+    --good: #83b98a; --good-soft: #1e2f1f;
+  }
+  :root[data-theme="light"] {
+    --paper: #fbfaf7; --ink: #22232a; --ink-soft: #5c5e6b; --line: #e3e1d9;
+    --card: #f3f1ea; --accent: #0e6e66; --accent-soft: #e3efed;
+    --warn: #9a6b15; --warn-soft: #f5ecd9; --miss: #a13a32; --miss-soft: #f6e5e2;
+    --good: #2c6b35; --good-soft: #e4efe2;
+  }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.62;
+    margin: 0;
+    padding: 0 20px 96px;
+  }
+  main { max-width: 46rem; margin: 0 auto; }
+  header.doc { border-bottom: 2px solid var(--ink); margin: 56px 0 40px; padding-bottom: 28px; }
+  .eyebrow {
+    font-family: var(--display); font-size: 12px; font-weight: 600;
+    letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
+  }
+  h1 {
+    font-family: var(--display); font-weight: 700; font-size: clamp(30px, 5vw, 40px);
+    line-height: 1.12; margin: 10px 0 14px; text-wrap: balance;
+  }
+  .standfirst { font-size: 19px; color: var(--ink-soft); margin: 0; max-width: 40rem; }
+  h2 {
+    font-family: var(--display); font-weight: 700; font-size: 24px;
+    margin: 56px 0 4px; text-wrap: balance;
+  }
+  h2 .no { color: var(--accent); font-variant-numeric: tabular-nums; margin-right: 10px; }
+  h3 { font-family: var(--display); font-weight: 600; font-size: 17px; margin: 32px 0 8px; }
+  p { margin: 14px 0; max-width: 42rem; }
+  ul, ol { max-width: 42rem; padding-left: 1.3rem; }
+  li { margin: 7px 0; }
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  code {
+    font-family: var(--mono); font-size: 0.82em; background: var(--card);
+    border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px;
+  }
+  .rulehead {
+    display: flex; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--line);
+    padding-bottom: 8px; margin-bottom: 18px;
+  }
+  .rulehead .sub { font-family: var(--display); font-size: 13px; color: var(--ink-soft); }
+
+  /* pipeline strip */
+  .pipe { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0; }
+  .pipe span {
+    font-family: var(--mono); font-size: 12.5px; background: var(--card);
+    border: 1px solid var(--line); border-radius: 6px; padding: 4px 9px; white-space: nowrap;
+  }
+  .pipe span.hot { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .pipe .arr { border: none; background: none; padding: 4px 0; color: var(--ink-soft); }
+
+  /* tables */
+  .tablewrap { overflow-x: auto; margin: 20px 0; }
+  table { border-collapse: collapse; width: 100%; font-family: var(--display); font-size: 14px; }
+  th {
+    text-align: left; font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--ink-soft); font-weight: 600; padding: 8px 14px 8px 0; border-bottom: 1.5px solid var(--ink);
+  }
+  td { padding: 9px 14px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .chip {
+    display: inline-block; font-family: var(--display); font-size: 11.5px; font-weight: 600;
+    letter-spacing: 0.04em; border-radius: 99px; padding: 2px 10px; white-space: nowrap;
+  }
+  .chip.have { background: var(--good-soft); color: var(--good); }
+  .chip.part { background: var(--warn-soft); color: var(--warn); }
+  .chip.miss { background: var(--miss-soft); color: var(--miss); }
+  .chip.skip { background: var(--card); color: var(--ink-soft); border: 1px solid var(--line); }
+
+  .callout {
+    background: var(--accent-soft); border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0; padding: 14px 18px; margin: 22px 0; max-width: 42rem;
+  }
+  .callout p { margin: 6px 0; }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 18px; font-family: var(--display); font-size: 14.5px; max-width: 42rem; margin: 16px 0; }
+  .kv dt { color: var(--ink-soft); }
+  .kv dd { margin: 0; font-variant-numeric: tabular-nums; }
+  footer { margin-top: 72px; border-top: 1px solid var(--line); padding-top: 16px;
+    font-family: var(--display); font-size: 13px; color: var(--ink-soft); }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+</style>
+
+<main>
+<header class="doc">
+  <p class="eyebrow">Engineering report · July 4, 2026</p>
+  <h1>Clip Studio: audit, gap analysis, and what shipped today</h1>
+  <p class="standfirst">Where the local-first clipping studio stands against Opus Clip, Klap, Vizard and Quso — and the two pipeline upgrades that landed this session: instant link previews and two-track ingest.</p>
+</header>
+
+<h2><span class="no">1</span>Executive summary</h2>
+<p>The product is <strong>feature-complete for its owner's real workflow</strong> (paste a stream VOD link → AI finds the moments → framed vertical clips, en masse) and end-to-end verified. The full professional pipeline — Whisper transcription, VAD, diarization, LLM clip selection with five-dimension scoring, jump cuts, karaoke captions, thumbnails, per-platform metadata, translation and dubbing — exists behind a deliberately simplified two-control UI.</p>
+<p>This session closed the two largest remaining gaps in the paste-to-clips workflow, both from the original brief's "no stage waits unless absolutely required" requirement:</p>
+<ul>
+  <li><strong>Instant metadata on paste.</strong> A new <code>GET /api/imports/link/preview</code> endpoint answers from YouTube's oEmbed API in ~300&nbsp;ms (yt-dlp fallback for everything else). The dashboard now shows title, channel and thumbnail while you're still deciding to click, and the project is named after the video instead of its URL.</li>
+  <li><strong>Two-track ingest.</strong> Pasting a link now downloads the small audio-only stream first; Whisper and the LLM analyzer start within seconds while the full 1080p video downloads in a background thread. The video is only awaited right before rendering — for long VODs the download time disappears entirely from the critical path.</li>
+  <li><strong>Jobs now keep the Mac awake.</strong> Live testing caught the machine idle-sleeping mid-pipeline (Celery logged a 2,500-second clock drift; the job suspended and resumed on wake). Each pipeline run now holds a <code>caffeinate&nbsp;-i</code> power assertion for its duration, released when the job ends.</li>
+</ul>
+
+<h2><span class="no">2</span>Current-state audit</h2>
+<p>Architecture is a clean hybrid: React SPA → FastAPI → Celery (two queues: <code>ml</code> solo for models, <code>media</code> threaded for ffmpeg) → Postgres + Redis in Docker, with all ML native for Metal access. Every stage persists artifacts under <code>data/work/</code>, so failures resume instead of recomputing.</p>
+<div class="pipe">
+  <span class="hot">audio fetch</span><span class="arr">→</span>
+  <span>transcribe (MLX Whisper)</span><span class="arr">→</span>
+  <span>VAD</span><span class="arr">→</span>
+  <span>diarize</span><span class="arr">→</span>
+  <span>analyze (qwen3:8b map + code reduce)</span><span class="arr">→</span>
+  <span class="hot">await video ∥</span><span class="arr">→</span>
+  <span>probe</span><span class="arr">→</span>
+  <span>render ×2 parallel (VideoToolbox)</span>
+</div>
+<p>Verified strengths: resumable artifacts, live WebSocket progress, progressive clip appearance (clips surface one-by-one as they render), hardware H.264 encode, per-clip re-render without re-analysis, retry with original params, and a 65-test suite that passes clean along with ruff, tsc and a production build.</p>
+<p>Known soft spots (all pre-existing, none blocking): the trim/timeline editor is API-complete but has no drag UI, translate/dub is unit-tested only, the B-roll library ships empty, <code>caption_tracks</code> DB rows aren't populated (captions still burn in via ASS), and <strong>the project has no git repository</strong> — one bad edit is unrecoverable. Version control is the single cheapest risk reduction available.</p>
+
+<h2><span class="no">3</span>Gap analysis vs. commercial tools</h2>
+<p>Statuses reflect the owner's directives, not just the brief: several "gaps" are deliberate scope cuts (face tracking was removed by explicit decision; social posting requires cloud accounts).</p>
+<div class="tablewrap">
+<table>
+  <tr><th>Capability</th><th>Opus Clip / Klap / Vizard</th><th>Clip Studio</th><th>Status</th></tr>
+  <tr><td>AI moment detection + virality score</td><td>Proprietary models trained on viral corpora</td><td>qwen3:8b map-reduce, 5-dimension score breakdown (hook / clarity / retention / surprise / educational)</td><td><span class="chip have">Have</span></td></tr>
+  <tr><td>Instant link metadata</td><td>Standard</td><td>oEmbed preview + auto project naming — <strong>shipped today</strong></td><td><span class="chip have">Have</span></td></tr>
+  <tr><td>Processing starts before upload completes</td><td>Cloud-side parallel ingest</td><td>Two-track audio-first ingest — <strong>shipped today</strong></td><td><span class="chip have">Have</span></td></tr>
+  <tr><td>Animated word-level captions</td><td>Standard, many themes</td><td>ASS karaoke, 3 themes, word timestamps</td><td><span class="chip part">Partial</span></td></tr>
+  <tr><td>Auto reframe / speaker tracking</td><td>Content-aware reframing (Klap's differentiator)</td><td>Removed by owner decision; blur-fit / black framing instead</td><td><span class="chip skip">By design</span></td></tr>
+  <tr><td>Silence / filler removal, jump cuts</td><td>Standard</td><td>VAD + filler cuts (full mode)</td><td><span class="chip have">Have</span></td></tr>
+  <tr><td>Timeline editing UI</td><td>Full editors (Opus, Vizard)</td><td><code>keep_segments</code> API + Trim tab, no drag UI</td><td><span class="chip part">Partial</span></td></tr>
+  <tr><td>B-roll insertion</td><td>Generative B-roll (Opus 2025+)</td><td>Local library matcher; library empty by default</td><td><span class="chip part">Partial</span></td></tr>
+  <tr><td>Auto-post / scheduling</td><td>Core of Quso; standard elsewhere</td><td>Not possible without cloud accounts</td><td><span class="chip skip">By design</span></td></tr>
+  <tr><td>Multi-language / dubbing</td><td>Paid add-ons</td><td>NLLB translate + Piper dub (unit-verified)</td><td><span class="chip part">Partial</span></td></tr>
+  <tr><td>Privacy / offline / cost</td><td>Cloud subscription, $14–17/mo</td><td>Fully local, $0, no accounts</td><td><span class="chip have">Advantage</span></td></tr>
+</table>
+</div>
+<p>Context on the competitive set: Opus Clip's <a href="https://help.opus.pro/docs/article/virality-score">virality score</a> and <a href="https://www.opus.pro/home-a-b">ClipAnything</a> analyze visual cues, audio sentiment and facial expressions across 10M+ users; <a href="https://klap.app/blog/ai-clip-maker">Klap</a> leads on content-aware reframing and 4K export; <a href="https://vizard.ai/blog/best-ai-video-clipping-tools-2026">Vizard</a> on speaker detection; <a href="https://www.submagic.co/vs/vizard-vs-klap">Quso</a> bundles a social scheduler. None run locally; all require subscriptions.</p>
+
+<h2><span class="no">4</span>What shipped today, measured</h2>
+<h3>Instant link preview</h3>
+<dl class="kv">
+  <dt>Endpoint</dt><dd><code>GET /api/imports/link/preview</code></dd>
+  <dt>YouTube path</dt><dd>oEmbed, no API key, typ. &lt;500 ms</dd>
+  <dt>Fallback</dt><dd>yt-dlp metadata in a worker thread (Twitch, etc.)</dd>
+  <dt>UI</dt><dd>Debounced 350 ms; shimmer → title / channel / duration card</dd>
+  <dt>Naming</dt><dd>Project titled from preview; server-side fixup from the download's <code>info.json</code> sidecar if the preview was skipped</dd>
+</dl>
+<h3>Two-track ingest</h3>
+<dl class="kv">
+  <dt>Mechanism</dt><dd><code>_SourceHandle</code>: video downloads on a daemon thread; audio-only stream fetched first (m4a, ~2% of video size)</dd>
+  <dt>Critical path</dt><dd>transcribe + analyze now overlap the video download; video awaited only before probe/render</dd>
+  <dt>Fallback</dt><dd>audio fetch failure reverts to sequential behavior; resume/retry reuse cached downloads and artifacts</dd>
+  <dt>Verification</dt><dd>65/65 backend tests (10 new), ruff, tsc, production build, plus two live end-to-end runs against real YouTube videos</dd>
+</dl>
+
+<h3>Measured, live</h3>
+<div class="tablewrap">
+<table>
+  <tr><th>Measurement</th><th>Result</th></tr>
+  <tr><td>Link preview latency (oEmbed path, live)</td><td class="num">324 ms — title, channel, thumbnail</td></tr>
+  <tr><td>E2E #1 — Steve Jobs Stanford address, 15:04</td><td>Paste → <strong>3 finished 1080×1920 clips in 5 m 45 s</strong> (transcribe 100 s ≈ 9× realtime; strict analysis ~3.5 min; 2-wide renders ~30 s). The AI picked the speech's genuinely viral moments — "last day of my life" and the cancer-diagnosis story.</td></tr>
+  <tr><td>E2E #2 — 1080p TED talk, 10:00 (overlap path)</td><td>Audio-only stream (9.6 MB) fetched in 3 s; transcription underway ~4 s after paste; the full 60 MB video finished 8 s later <em>entirely in the background</em>. Download time no longer appears in the critical path at all.</td></tr>
+  <tr><td>Robustness (found live in E2E #1)</td><td>Two concurrent yt-dlp sessions on one video made YouTube 403 the audio fetch. Fixed by serializing the extractions (audio first, then the video thread — overlap preserved); the designed fallback carried the run to success regardless.</td></tr>
+  <tr><td>Robustness (found live in E2E #2)</td><td>The idle Mac fell asleep mid-transcription; the job suspended, resumed on wake, and still finished correctly — but the nap inflated wall time by ~25 minutes. Jobs now hold a <code>caffeinate</code> power assertion (verified via <code>pmset -g assertions</code>).</td></tr>
+</table>
+</div>
+<div class="callout">
+  <p><strong>Effect on a real VOD:</strong> for an hour-long 1080p source (1.5–3 GB), the video download previously sat first in the pipeline. It now runs concurrently with ~6–10 minutes of transcription + analysis, so wall time drops by the entire download whenever download ≤ ML time — minutes saved per import, at zero quality cost.</p>
+</div>
+
+<h2><span class="no">5</span>Performance pass: benchmark-first optimization</h2>
+<p>A second pass audited every subsystem for measurable bottlenecks. Live stage timings put analyze at ~62% of pipeline wall time, transcribe ~29%, renders ~9% — but the render numbers hid a scaling defect that only long sources expose: the filtergraph trimmed a <em>non-seeked</em> input, so ffmpeg decoded the entire source from 0:00 up to each clip. Render cost scaled with clip <em>position</em>, not clip <em>length</em>.</p>
+<div class="tablewrap">
+<table>
+  <tr><th>Optimization</th><th>Benchmark (same 20 s clip, 9.5 min into a 1080p source)</th><th>Verdict</th></tr>
+  <tr><td>Input seeking (<code>-ss/-t</code> before <code>-i</code>, trims rebased)</td><td class="num">24.5 s → 7.7 s (<strong>3.2×</strong>)</td><td><span class="chip have">Shipped</span></td></tr>
+  <tr><td>Blur background at quarter resolution (sigma scaled, bilinear upscale)</td><td class="num">7.7 s → 3.7 s (<strong>6.7× combined</strong>); frames visually identical</td><td><span class="chip have">Shipped</span></td></tr>
+  <tr><td>Analyzer: loose JSON instead of schema-constrained decoding</td><td class="num">Schema 97 s vs loose 298 s + parse failure — <strong>hypothesis refuted</strong>; the slim 6-field schema already removed the constraint penalty</td><td><span class="chip skip">Rejected</span></td></tr>
+</table>
+</div>
+<div class="callout">
+  <p><strong>The seek win compounds with source length.</strong> On a 2-hour VOD, a clip near the end previously decoded ~2 hours of 1080p video (tens of minutes per clip); it now decodes ~20 seconds (~4 s). A 40-clip batch on a long VOD drops from hours to minutes. Verified end-to-end through the live re-render pipeline (persisted filtergraph shows rebased trims + quarter-res blur; output probed as 1080×1920 H.264 at the exact clip duration).</p>
+  <p><strong>The honest ceiling:</strong> identical LLM calls measured 97 s cold vs 224 s thermally throttled — on a fanless M3 Air, analyze speed is bounded by heat, not code. Benchmarks on this machine must account for thermal state.</p>
+</div>
+
+<h2><span class="no">6</span>Smart Canvas system</h2>
+<p>The aspect-ratio workflow now behaves like a professional editor, per the canvas spec:</p>
+<ul>
+  <li><strong>Ratio-matched sources skip the background entirely.</strong> A vertical source into 9:16 (or widescreen into 16:9, including 4K downscales) renders through a plain high-quality scale — no blur, no overlay, no unnecessary processing. Measured live: <strong>7.7 s → 3.6 s (2.1×)</strong> on a 16:9→16:9 render, with zero quality compromise. Mismatched or unknown-size sources keep the blurred fill automatically.</li>
+  <li><strong>Captions were being distorted on 1:1 and 16:9 exports</strong> — the ASS coordinate space was hardcoded to 1080×1920, so libass stretched it onto wider canvases. The coordinate space now follows the canvas aspect at a fixed reference height: identical look on 9:16, correct proportions everywhere else, safe margins preserved height-relative.</li>
+  <li><strong>Instant ratio preview.</strong> The clip preview now has a 9:16 / 1:1 / 16:9 switcher: picking a different ratio composites the source segment client-side (CSS-blurred cover copy behind a contained foreground, streamed via HTTP range requests — verified 206) with zero server work; “Render in …” applies it permanently through the existing re-render path.</li>
+  <li>9:16 with auto blur remains the default for every import; blur strength stays adjustable post-upload.</li>
+</ul>
+
+<h2><span class="no">7</span>Roadmap, ranked by impact</h2>
+<ol>
+  <li><strong>Initialize git.</strong> No version control on a verified, working product is the largest outstanding risk. One command, permanent safety net.</li>
+  <li><strong>Timeline trim UI.</strong> The <code>keep_segments</code> re-render API already works; a waveform strip (peaks from the cached 16 kHz WAV) with draggable handles in the Trim tab is the last mile to "feels like an editor". Highest UX return of anything remaining.</li>
+  <li><strong>Chat-replay signal for stream VODs.</strong> For the streamer-clipping workflow, chat message-rate spikes are a stronger virality signal than anything the transcript offers. yt-dlp can fetch YouTube live-chat replays; a spike detector feeding the analyzer as a scoring feature would out-perform what cloud tools do on this content class — they don't use chat at all.</li>
+  <li><strong>Streaming transcript view.</strong> Chunked transcription (~5-min windows) publishing segments over the existing Redis→WS channel. Moderate effort; mostly perceived-speed value.</li>
+  <li><strong>Caption theme expansion + speaker colors.</strong> The ASS writer supports it; add themes and wire <code>caption_tracks</code> rows.</li>
+  <li><strong>B-roll library seeding.</strong> A one-time downloader for CC0 stock packs would activate the existing matcher.</li>
+  <li><strong>Verify translate/dub end-to-end</strong> on a real clip; currently unit-level only.</li>
+</ol>
+
+<h2><span class="no">8</span>Beyond the commercial tools</h2>
+<p>Local-first is not just a constraint — it enables things subscription tools can't offer: unlimited re-renders and regenerations at zero marginal cost (Klap charges for this as a feature), full-resolution sources with no upload cap, total privacy for unreleased content, and pipeline hackability (the chat-replay scorer above is a competitive edge no SaaS currently ships). The remaining architecture is already shaped for the brief's future list — adapters behind <code>models.yaml</code> mean a better local LLM or a vision scorer is a config edit, not a rewrite.</p>
+
+<footer>
+  Sources: <a href="https://help.opus.pro/docs/article/virality-score">Opus Clip virality score</a> · <a href="https://www.opus.pro/home-a-b">OpusClip</a> · <a href="https://klap.app/blog/ai-clip-maker">Klap</a> · <a href="https://vizard.ai/blog/best-ai-video-clipping-tools-2026">Vizard</a> · <a href="https://www.submagic.co/vs/vizard-vs-klap">Submagic comparison</a> · codebase audit &amp; test runs, July 4 2026.
+</footer>
+</main>
